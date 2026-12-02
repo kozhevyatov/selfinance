@@ -31,6 +31,15 @@ export function AdminPage() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-users'] }),
     onError: (e) => alert(e instanceof ApiError ? e.message : 'Ошибка'),
   });
+  const delUser = useMutation({
+    mutationFn: (id: string) => del(`/admin/users/${id}`),
+    onSuccess: () => qc.invalidateQueries(),
+    onError: (e) => alert(e instanceof ApiError ? e.message : 'Ошибка удаления пользователя'),
+  });
+  const removeUser = (u: AdminUser) => {
+    if (!confirm(`Безвозвратно удалить «${u.name}» (${u.email ?? u.phone ?? ''})?\n\nБудут удалены учётная запись, все сеансы, личные бюджеты, бюджеты без других участников, а также операции и планы пользователя в общих бюджетах. Данные других участников сохранятся.\n\nОтменить удаление невозможно.`)) return;
+    delUser.mutate(u.id);
+  };
   const newInvite = useMutation({ mutationFn: () => post<Invite>('/admin/invites', { days: 7 }), onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-invites'] }) });
   const delInvite = useMutation({ mutationFn: (id: string) => del(`/admin/invites/${id}`), onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-invites'] }) });
 
@@ -112,6 +121,7 @@ export function AdminPage() {
                   <button className="chip" onClick={() => resetPassword(u)}>Пароль</button>
                   <button className="chip" onClick={() => updUser.mutate({ id: u.id, data: { isAdmin: !u.isAdmin } })}>{u.isAdmin ? 'Снять админа' : 'Сделать админом'}</button>
                   <button className="chip" onClick={() => blockToggle(u)}>{u.isBlocked ? 'Разблокировать' : 'Заблокировать'}</button>
+                  <button className="chip btn-danger" disabled={delUser.isPending} onClick={() => removeUser(u)}>Удалить</button>
                 </>
               )}
             </div>

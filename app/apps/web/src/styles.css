@@ -137,6 +137,7 @@ button { cursor: pointer }
   font-size: 13.5px; font-weight: 500; color: var(--ink-2);
 }
 .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; color: var(--accent) }
+.chip.btn-danger { color: var(--expense); border-color: transparent; background: var(--expense-soft) }
 
 /* ===== Каркас ===== */
 .app { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh }

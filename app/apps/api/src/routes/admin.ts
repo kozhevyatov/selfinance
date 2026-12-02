@@ -16,6 +16,7 @@ import { getVersionInfo } from '../services/updates';
 import { badRequest, notFound, nowIso, randomToken, uuidv7 } from '../lib/util';
 import { createBudget } from '../services/budgets';
 import { getRegistrationMode, setSetting } from '../services/settings';
+import { deleteUser } from '../services/users';
 
 const toAdminUser = (u: UsersTable): AdminUser => ({
   id: u.id,
@@ -117,6 +118,13 @@ export default async function adminRoutes(app: FastifyInstance) {
       await db.updateTable('refresh_tokens').set({ revoked_at: nowIso() }).where('user_id', '=', user.id).where('revoked_at', 'is', null).execute();
     }
     return toAdminUser((await db.selectFrom('users').selectAll().where('id', '=', user.id).executeTakeFirstOrThrow()));
+  });
+
+  app.delete<{ Params: { userId: string } }>('/admin/users/:userId', async (req) => {
+    const me = await requireAdmin(req);
+    if (me.id === req.params.userId) throw badRequest('Нельзя удалить собственную учётную запись');
+    await deleteUser(getDb(), req.params.userId);
+    return { ok: true };
   });
 
   app.get('/admin/invites', async (req) => {
