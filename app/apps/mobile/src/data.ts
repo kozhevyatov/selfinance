@@ -372,6 +372,7 @@ export const adminApi = {
   updateUser: (id: string, data: { isBlocked?: boolean; isAdmin?: boolean; canShare?: boolean; password?: string }) =>
     mutate(patch(`/admin/users/${id}`, data)),
   createUser: (data: { name: string; login: string; password: string; canShare: boolean; isAdmin: boolean }) => mutate(post('/admin/users', data)),
+  deleteUser: (id: string) => mutate(del(`/admin/users/${id}`)),
   newInvite: () => mutate(post<Invite>('/admin/invites', { days: 7 })),
   deleteInvite: (id: string) => mutate(del(`/admin/invites/${id}`)),
 };

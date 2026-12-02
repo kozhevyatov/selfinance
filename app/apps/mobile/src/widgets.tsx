@@ -656,7 +656,7 @@ export function UpcomingRow({
   );
 }
 
-export function SmallBtn({ title, onPress, primary, disabled }: { title: string; onPress: () => void; primary?: boolean; disabled?: boolean }) {
+export function SmallBtn({ title, onPress, primary, disabled, danger }: { title: string; onPress: () => void; primary?: boolean; disabled?: boolean; danger?: boolean }) {
   const t = useTheme();
   return (
     <Pressable
@@ -671,7 +671,7 @@ export function SmallBtn({ title, onPress, primary, disabled }: { title: string;
         opacity: disabled ? 0.5 : pressed ? 0.75 : 1,
       })}
     >
-      <T size={14} weight="600" style={{ color: primary ? t.accentText : t.text }}>{title}</T>
+      <T size={14} weight="600" tone={danger ? 'danger' : undefined} style={danger ? undefined : { color: primary ? t.accentText : t.text }}>{title}</T>
     </Pressable>
   );
 }

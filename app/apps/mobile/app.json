@@ -3,6 +3,7 @@
     "name": "Selfinance",
     "slug": "selfinance",
     "version": "1.2.1",
+    "platforms": ["ios", "android"],
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "selfinance",

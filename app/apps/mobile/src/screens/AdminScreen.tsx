@@ -20,6 +20,7 @@ export function AdminScreen() {
   const { settings, users, invites } = useAdmin();
   const [adding, setAdding] = useState(false);
   const [resetFor, setResetFor] = useState<AdminUser | null>(null);
+  const [deleting, setDeleting] = useState<string | null>(null);
 
   const fail = (e: unknown) => Alert.alert('Ошибка', e instanceof ApiError ? e.message : undefined);
   const inviteLink = (code: string) => `${getServer()}/register?invite=${code}`;
@@ -33,6 +34,27 @@ export function AdminScreen() {
       { text: 'Отмена', style: 'cancel' },
       { text: 'Заблокировать', style: 'destructive', onPress: () => void go() },
     ]);
+  };
+
+  const removeUser = (u: AdminUser) => {
+    if (!me?.isAdmin || u.id === me.id || deleting) return;
+    Alert.alert(
+      `Безвозвратно удалить «${u.name}»?`,
+      `${u.email ?? u.phone ?? ''}\n\nБудут удалены учётная запись, все сеансы, личные бюджеты, бюджеты без других участников, а также операции и планы пользователя в общих бюджетах. Данные других участников сохранятся.\n\nОтменить удаление невозможно.`,
+      [
+        { text: 'Отмена', style: 'cancel' },
+        { text: 'Удалить', style: 'destructive', onPress: async () => {
+          setDeleting(u.id);
+          try {
+            await adminApi.deleteUser(u.id);
+          } catch (e) {
+            fail(e);
+          } finally {
+            setDeleting(null);
+          }
+        } },
+      ],
+    );
   };
 
   return (
@@ -126,6 +148,7 @@ export function AdminScreen() {
                     onPress={() => void adminApi.updateUser(u.id, { isAdmin: !u.isAdmin }).catch(fail)}
                   />
                   <SmallBtn title={u.isBlocked ? 'Разблокировать' : 'Заблокировать'} onPress={() => blockToggle(u)} />
+                  {me?.isAdmin && <SmallBtn title={deleting === u.id ? 'Удаление…' : 'Удалить'} danger disabled={deleting !== null} onPress={() => removeUser(u)} />}
                 </View>
               )}
             </View>
